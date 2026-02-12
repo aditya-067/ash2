@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private Hug 🫂</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Zeyada&family=Poppins&display=swap');
+
+:root{
+  --main:#ff4d6d;
+  --bg:#ffe6f0;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  height:100vh;
+  background:var(--bg);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:Poppins,sans-serif;
+  overflow:hidden;
+}
+
+/* card */
+.card{
+  width:90%;
+  max-width:360px;
+  background:#fff;
+  border-radius:30px;
+  padding:25px;
+  text-align:center;
+  box-shadow:0 15px 40px rgba(0,0,0,.15);
+}
+
+/* lock */
+input{
+  width:100%;
+  padding:12px;
+  border-radius:20px;
+  border:1px solid #ddd;
+  text-align:center;
+  font-size:16px;
+  margin-top:10px;
+}
+
+button{
+  margin-top:14px;
+  padding:12px 30px;
+  border:none;
+  border-radius:30px;
+  background:var(--main);
+  color:#fff;
+  font-size:15px;
+  cursor:pointer;
+}
+
+/* story */
+.story{display:none}
+
+.photo{
+  width:130px;
+  height:130px;
+  margin:auto;
+  border-radius:50%;
+  overflow:hidden;
+  border:5px solid var(--main);
+  box-shadow:0 8px 25px rgba(255,77,109,.5);
+  position:relative;
+}
+
+/* sparkle effect */
+.sparkle{
+  position:absolute;
+  width:8px;
+  height:8px;
+  background: #fff;
+  border-radius:50%;
+  box-shadow:0 0 10px #fff;
+  pointer-events:none;
+  animation:floatSpark 2s linear infinite;
+  opacity:0.8;
+}
+
+@keyframes floatSpark{
+  0%{transform:translate(0,0) scale(1); opacity:1}
+  100%{transform:translate(var(--x,0), var(--y,-50px)) scale(0.3); opacity:0}
+}
+
+.photo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:0;
+  transition:opacity 0.5s;
+}
+
+.hug{
+  font-size:60px;
+  animation:hug 1.5s infinite;
+}
+@keyframes hug{50%{transform:scale(1.2)}}
+
+h1,h2{
+  font-family:Zeyada,cursive;
+  color:var(--main);
+}
+
+#lineContainer p{
+  margin:5px 0;
+  color:var(--main);
+  opacity:0;
+  transform:translateY(10px);
+  animation:fadeBounce 0.7s forwards;
+}
+
+@keyframes fadeBounce{
+  0%{opacity:0; transform:translateY(10px)}
+  50%{opacity:1; transform:translateY(-5px)}
+  100%{opacity:1; transform:translateY(0)}
+}
+
+.msg{margin-top:10px;color:var(--main); min-height:24px; font-weight:600; transition:opacity 0.5s;}
+.share{margin-top:10px;padding:10px 18px;border-radius:20px;background:#4caf50;color:#fff;font-size:14px}
+
+/* hearts */
+.heart{
+  position:absolute;
+  font-size:18px;
+  animation:float 4s linear forwards;
+}
+@keyframes float{
+  from{transform:translateY(0);opacity:1}
+  to{transform:translateY(-100vh);opacity:0}
+}
+
+/* shake effect */
+@keyframes shake{
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-10px)}
+  50%{transform:translateX(10px)}
+  75%{transform:translateX(-10px)}
+  100%{transform:translateX(0)}
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgm" loop>
+  <source src="AP_Dhillon_Shinda_Kahlon_-_By_My_Side_Official_Audio_low.mp4">
+</audio>
+
+<!-- 🔐 LOCK -->
+<div class="card" id="lock">
+  <h1>🔐 Private Hug</h1>
+  <p>Enter secret PIN 💖</p>
+  <input id="pin" type="password" maxlength="4" placeholder="****">
+  <button onclick="unlock()">Unlock 🗝️</button>
+  <p id="err" style="color:red"></p>
+</div>
+
+<!-- 💖 STORY -->
+<div class="card story" id="story">
+  <div class="photo" id="photoContainer">
+    <img id="crushImg" src="">
+  </div>
+  <div class="hug">🫂</div>
+  <h2>Happy Hug Day</h2>
+  <div id="lineContainer"></div>
+  <button onclick="sendHug()">Send Hug 🤍</button>
+  <div class="msg" id="msg"></div>
+  <button class="share" onclick="shareLink()">Share This Hug 💌</button>
+</div>
+
+<script>
+// 🔢 PIN
+const SECRET_PIN = "Ashi";
+const lines = [
+  "meri kuchupuchu ke liye japi🤗💖",
+  "itni durr kyu rheti tu saadu 🫂",
+  "ilove u mere cutu sa betu 💕",
+  "happy japi diwas🥰"
+];
+
+// optional custom image
+const params = new URLSearchParams(window.location.search);
+const imgParam = params.get("img") || "images/2.jpeg";
+
+function unlock(){
+  const pinInput = document.getElementById("pin");
+  const err = document.getElementById("err");
+  const lock = document.getElementById("lock");
+  const story = document.getElementById("story");
+  const crushImg = document.getElementById("crushImg");
+  const lineContainer = document.getElementById("lineContainer");
+
+  if(pinInput.value.trim() === SECRET_PIN){
+    lock.style.display="none";
+    story.style.display="block";
+    crushImg.src = imgParam;
+
+    // multiple lines fade + bounce
+    lineContainer.innerHTML = "";
+    lines.forEach((lineText,i)=>{
+      const p=document.createElement("p");
+      p.innerText = lineText;
+      lineContainer.appendChild(p);
+      p.style.animationDelay = (i*1.2)+"s";
+    });
+
+    playMusic();
+  } else {
+    err.innerText="❌ Wrong PIN!";
+    shakeLock();
+  }
+}
+
+function shakeLock(){
+  const lock = document.getElementById("lock");
+  lock.style.animation="shake 0.5s";
+  setTimeout(()=>lock.style.animation="",500);
+}
+
+function playMusic(){
+  const bgm = document.getElementById("bgm");
+  bgm.play().catch(()=>{});
+  document.addEventListener("click",()=>bgm.play(),{once:true});
+  document.addEventListener("touchstart",()=>bgm.play(),{once:true});
+}
+
+// 💖 Sequential Hug Images with Messages
+const hugImages = [
+  "images/1.jpeg",
+  "images/2.jpeg",
+  "images/3.jpeg",
+  "images/4.jpeg",
+  "images/5.jpeg",
+  "images/6.jpeg",
+  "images/7.jpeg",
+];
+const hugMessages = [
+  "i love u soo meri most special one🥰",
+  "tu duniya ki sbse cutest person h 🤗💖",
+   "mai ig apni lyf me teri importance nhi smja pauga💕",
+    "me so lucky to have u meri chasmis😘",
+    "tu humesha meri rhena cutu ji😫",
+    "meri bhondu itni pyri kyu h tu😶",
+  "happi hug day meri jaan ilove u 💕",
+];
+let hugIndex = 0;
+
+function sendHug(){
+  const msg = document.getElementById("msg");
+  const crushImg = document.getElementById("crushImg");
+  const photoContainer = document.getElementById("photoContainer");
+
+  // Sequential image reveal
+  crushImg.style.opacity = 0;
+  crushImg.style.transition = "opacity 0.5s";
+
+  crushImg.src = hugImages[hugIndex];
+  hugIndex++;
+  if(hugIndex >= hugImages.length) hugIndex = 0; // loop
+
+  // show corresponding message
+  msg.style.opacity = 0;
+  setTimeout(()=>{ 
+    msg.innerText = hugMessages[hugIndex===0 ? hugMessages.length-1 : hugIndex-1];
+    msg.style.opacity = 1;
+  }, 200);
+
+  setTimeout(()=>crushImg.style.opacity=1,50);
+
+  // sparkles
+  for(let i=0;i<12;i++){
+    const s = document.createElement("div");
+    s.className="sparkle";
+    s.style.setProperty('--x', (Math.random()*60-30)+"px");
+    s.style.setProperty('--y', (Math.random()*60-30)+"px");
+    s.style.left = (50+Math.random()*20-10)+"%";
+    s.style.top = (50+Math.random()*20-10)+"%";
+    photoContainer.appendChild(s);
+    setTimeout(()=>s.remove(),1500);
+  }
+
+  // hearts animation
+  for(let i=0;i<20;i++){
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤️";
+    h.style.left=Math.random()*100+"vw";
+    h.style.bottom="0";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),4000);
+  }
+}
+
+// share button
+function shareLink(){
+  const url = window.location.href;
+  if(navigator.share){
+    navigator.share({
+      title:"Private Hug 🫂",
+      text:"Check this cute hug!",
+      url:url
+    }).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(url).then(()=>alert("Link copied! 💌"));
+  }
+}
+</script>
+</body>
+</html>
